@@ -9,16 +9,17 @@ p{line-height:1.8;color:rgba(255,255,255,.85)}
 .code{direction:ltr;font-size:38px;font-weight:800;letter-spacing:8px;margin:14px 0;padding:10px;border-radius:16px;background:rgba(0,0,0,.25)}
 a.btn,button{display:block;width:100%;box-sizing:border-box;margin-top:12px;padding:14px;border-radius:18px;border:0;font-size:17px;font-weight:700;text-decoration:none;cursor:pointer}
 a.btn{background:linear-gradient(135deg,#0a84ff,#ff5fa2);color:#fff}
-button{background:rgba(255,255,255,.18);color:#fff}
+a.btn.alt,button{background:rgba(255,255,255,.18);color:#fff}
 .small{font-size:13px;color:rgba(255,255,255,.65)}
 .rings{font-size:40px}
 </style></head><body>
 <div class="card">
   <div class="rings">⭕⭕</div>
   <h1>انضم لي في بيناتنا</h1>
-  <p>هذا رمز الدعوة. افتح التطبيق وينربط حسابك لحاله، أو انسخ الرمز وحطه بخانة «رمز الشخص الآخر».</p>
+  <p>اضغط «افتح بيناتنا» والرمز ينكتب لحاله. إذا توّك نزّلت التطبيق وسجّلت، ارجع اضغط على رابط الدعوة مرة ثانية.</p>
   <div class="code" id="code">------</div>
   <a class="btn" id="open" href="#">افتح بيناتنا</a>
+  <a class="btn alt" href="https://play.google.com/store/apps/details?id=com.bainatna.chat">نزّل من Google Play</a>
   <button id="copy" type="button">نسخ الرمز</button>
   <p class="small">الرمز يصلح لمرة وحدة ولمدة 15 دقيقة. هذه الصفحة ما تحفظ أي بيانات.</p>
   <p class="small"><a href="privacy_policy.html" style="color:#9cd0ff">سياسة الخصوصية</a></p>
@@ -27,12 +28,17 @@ button{background:rgba(255,255,255,.18);color:#fff}
 (function(){
   var c=(new URLSearchParams(location.search).get('c')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);
   document.getElementById('code').textContent=c||'------';
-  var open=document.getElementById('open');
-  open.href='intent://join?c='+c+'#Intent;scheme=bainatna;package=com.bainatna.chat;end';
-  if(!/android/i.test(navigator.userAgent)) open.href='bainatna://join?c='+c;
+  var store='https://play.google.com/store/apps/details?id=com.bainatna.chat';
+  var android=/android/i.test(navigator.userAgent);
+  var url=android
+    ? 'intent://join?c='+c+'#Intent;scheme=bainatna;package=com.bainatna.chat;S.browser_fallback_url='+encodeURIComponent(store)+';end'
+    : 'bainatna://join?c='+c;
+  document.getElementById('open').href=url;
   document.getElementById('copy').onclick=function(){
     if(navigator.clipboard){navigator.clipboard.writeText(c).then(function(){document.getElementById('copy').textContent='تم النسخ ✓';});}
   };
+  // محاولة فتح التطبيق مباشرة (بعض المتصفحات تمنعها، فيبقى الزر)
+  if(android&&c.length===6) location.href=url;
 })();
 </script>
 </body></html>
